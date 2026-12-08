@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile Card</title>
+<meta name="claude:search" content="เว็บไซต์หน้าเดียวสำหรับสร้างการ์ดโปรไฟล์ ผู้ใช้กรอกรูปภาพ ชื่อ username อายุ เพศ มหาวิทยาลัย ไบโอ และช่องทางติดต่อ แล้วเห็นการ์ดอัปเดตทันที ดีไซน์มินิมอลแบบเป็นทางการ โทนน้ำเงินกรมท่าและเหลือง คล้ายนามบัตรหรือบัตรประจำตัว">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F4F6FA; --surface:#FFFFFF; --ink:#12213A; --muted:#5B6B85; --line:#D9DFEA;
+  --navy:#0F2A4A; --on-navy:#FFFFFF; --yellow:#F2B705; --yellow-ink:#12213A;
+  --field:#FFFFFF; --shadow:0 1px 2px rgba(15,42,74,.06),0 12px 32px rgba(15,42,74,.10);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1424; --surface:#10213B; --ink:#EAF0F8; --muted:#9DB0CC; --line:#25395A;
+    --navy:#0B1B33; --field:#0C1A30; --shadow:0 12px 32px rgba(0,0,0,.45); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1424; --surface:#10213B; --ink:#EAF0F8; --muted:#9DB0CC; --line:#25395A;
+  --navy:#0B1B33; --field:#0C1A30; --shadow:0 12px 32px rgba(0,0,0,.45); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);font-size:clamp(16px,.9vw + 8px,22px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+.page{width:100%;max-width:1700px;min-height:100dvh;margin:0 auto;padding:clamp(24px,4vw,64px) clamp(20px,5vw,96px)}
+header.top{margin-bottom:32px;padding-left:16px;border-left:4px solid var(--yellow)}
+header.top h1{margin:0;font-size:clamp(1.8rem,2.4vw,2.6rem);font-weight:700;letter-spacing:-.01em}
+header.top p{margin:4px 0 0;color:var(--muted);font-size:1.05rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,96px);align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+
+/* form */
+form{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(24px,2.4vw,44px)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+.field{margin-bottom:16px;display:flex;flex-direction:column;gap:6px}
+label,.lbl{font-size:.88rem;font-weight:600}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:84px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.upload:focus-within{outline:3px solid var(--yellow);outline-offset:1px;border-color:var(--navy)}
+.hint{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between}
+.upload{display:flex;align-items:center;gap:14px;border:1px dashed var(--line);border-radius:8px;padding:12px}
+.upload img,.upload .thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--bg);flex:none;display:grid;place-items:center;color:var(--muted);font-size:.7rem}
+.upload input{border:0;padding:0;background:none;font-size:.85rem}
+.actions{display:flex;gap:12px;margin-top:8px}
+button{font:inherit;font-weight:600;border-radius:6px;padding:10px 18px;cursor:pointer;border:1px solid var(--navy)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--navy)}
+
+/* card */
+.preview{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
+@media (max-width:820px){.preview{position:static}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;max-width:620px;margin:0 auto}
+.card .band{background:#12356A;height:128px;position:relative}
+.card .band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--yellow)}
+.card .body{padding:0 clamp(28px,3vw,44px) clamp(28px,3vw,44px)}
+.avatar{width:144px;height:144px;border-radius:14px;border:5px solid var(--surface);background:#12356A;color:var(--yellow);margin-top:-72px;position:relative;display:grid;place-items:center;font-size:2.6rem;font-weight:700;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.name{margin:16px 0 0;font-size:1.5rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.user{margin:0;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
+dl.meta{display:grid;grid-template-columns:repeat(3,auto);gap:0;margin:20px 0;border-block:1px solid var(--line)}
+dl.meta div{padding:12px 0;min-width:0}
+dl.meta div+div{padding-left:16px;margin-left:16px;border-left:1px solid var(--line)}
+dl.meta dt{font-size:.78rem;color:var(--muted)}
+dl.meta dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.uni{grid-column:1/-1}
+dl.meta{grid-template-columns:auto auto 1fr}
+.sec{font-size:.8rem;font-weight:600;color:var(--muted);margin:0 0 4px}
+.bio{margin:0 0 20px;white-space:pre-line;overflow-wrap:anywhere}
+.contact{border-left:4px solid var(--yellow);padding:4px 0 4px 14px;white-space:pre-line;overflow-wrap:anywhere;font-weight:500}
+.empty{color:var(--muted);font-weight:400}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <h1>สร้างการ์ดโปรไฟล์</h1>
+    <p>กรอกข้อมูลด้านซ้าย การ์ดจะอัปเดตทันที</p>
+  </header>
+
+  <div class="layout">
+    <form id="f" autocomplete="off" onsubmit="return false">
+      <div class="field">
+        <span class="lbl">รูปภาพ</span>
+        <label class="upload" for="image">
+          <span class="thumb" id="thumb">ไม่มีรูป</span>
+          <input type="file" id="image" accept="image/*">
+        </label>
+      </div>
+      <div class="row">
+        <div class="field"><label for="name">ชื่อ-นามสกุล</label><input id="name" maxlength="60" placeholder="เช่น สมชาย ใจดี"></div>
+        <div class="field"><label for="username">Username</label><input id="username" maxlength="30" placeholder="somchai.j"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="age">อายุ</label><input id="age" type="number" min="1" max="120" inputmode="numeric" placeholder="21"></div>
+        <div class="field"><label for="sex">เพศ</label>
+          <select id="sex"><option value="">เลือก</option><option>ชาย</option><option>หญิง</option><option>อื่น ๆ</option><option>ไม่ระบุ</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="uni">มหาวิทยาลัย</label><input id="uni" maxlength="80" placeholder="เช่น จุฬาลงกรณ์มหาวิทยาลัย"></div>
+      <div class="field">
+        <label for="bio">Bio</label>
+        <textarea id="bio" maxlength="200" placeholder="แนะนำตัวสั้น ๆ"></textarea>
+        <span class="hint"><span>ไม่เกิน 200 ตัวอักษร</span><span id="cnt">0/200</span></span>
+      </div>
+      <div class="field"><label for="contact">ช่องทางติดต่อ</label><textarea id="contact" maxlength="150" style="min-height:64px" placeholder="อีเมล เบอร์โทร หรือ LINE ID (ขึ้นบรรทัดใหม่ได้)"></textarea></div>
+      <div class="actions"><button type="button" class="btn-ghost" id="reset">ล้างข้อมูล</button></div>
+    </form>
+
+    <section class="preview" aria-live="polite" aria-label="ตัวอย่างการ์ดโปรไฟล์">
+      <article class="card">
+        <div class="band"></div>
+        <div class="body">
+          <div class="avatar" id="avatar">?</div>
+          <h2 class="name" id="o-name"></h2>
+          <p class="user" id="o-user"></p>
+          <dl class="meta">
+            <div><dt>อายุ</dt><dd id="o-age"></dd></div>
+            <div><dt>เพศ</dt><dd id="o-sex"></dd></div>
+            <div><dt>มหาวิทยาลัย</dt><dd id="o-uni"></dd></div>
+          </dl>
+          <p class="sec">Bio</p>
+          <p class="bio" id="o-bio"></p>
+          <p class="sec">ติดต่อ</p>
+          <div class="contact" id="o-contact"></div>
+        </div>
+      </article>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var ph = {name:"ชื่อ-นามสกุล", username:"username", age:"–", sex:"–", uni:"ชื่อมหาวิทยาลัย", bio:"ข้อความแนะนำตัวจะแสดงที่นี่", contact:"ช่องทางติดต่อจะแสดงที่นี่"};
+  var imgData = "";
+
+  function put(el, val, fallback){
+    el.textContent = val || fallback;
+    el.classList.toggle("empty", !val);
+  }
+  function render(){
+    var name = $("name").value.trim(), user = $("username").value.trim().replace(/^@+/, "");
+    put($("o-name"), name, ph.name);
+    put($("o-user"), user ? "@" + user : "", "@" + ph.username);
+    put($("o-age"), $("age").value ? $("age").value + " ปี" : "", ph.age);
+    put($("o-sex"), $("sex").value, ph.sex);
+    put($("o-uni"), $("uni").value.trim(), ph.uni);
+    put($("o-bio"), $("bio").value.trim(), ph.bio);
+    put($("o-contact"), $("contact").value.trim(), ph.contact);
+    $("cnt").textContent = $("bio").value.length + "/200";
+
+    var av = $("avatar");
+    av.textContent = "";
+    if (imgData) {
+      var im = document.createElement("img");
+      im.src = imgData; im.alt = name ? "รูปของ " + name : "รูปโปรไฟล์";
+      av.appendChild(im);
+    } else {
+      av.textContent = name ? Array.from(name)[0].toUpperCase() : "?";
+    }
+  }
+  function setThumb(){
+    var t = $("thumb");
+    t.textContent = "";
+    if (imgData) {
+      var im = document.createElement("img");
+      im.src = imgData; im.alt = "";
+      im.style.cssText = "width:56px;height:56px;border-radius:8px;object-fit:cover";
+      t.replaceWith(im); im.id = "thumb";
+    } else if (t.tagName === "IMG") {
+      var s = document.createElement("span");
+      s.className = "thumb"; s.id = "thumb"; s.textContent = "ไม่มีรูป";
+      t.replaceWith(s);
+    } else { t.textContent = "ไม่มีรูป"; }
+  }
+
+  ["name","username","age","sex","uni","bio","contact"].forEach(function(id){
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  $("image").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if (!file || file.type.indexOf("image/") !== 0) return;
+    var r = new FileReader();
+    r.onload = function(){ imgData = r.result; setThumb(); render(); };
+    r.readAsDataURL(file);
+  });
+  $("reset").addEventListener("click", function(){
+    $("f").reset(); imgData = ""; setThumb(); render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
